@@ -176,7 +176,7 @@ export default function VoiceMound() {
         ctx.resume()
         audioRef.current = { stream, ctx }
 
-        const data = new Uint8Array(analyser.fftSize)
+        const data = new window.Uint8Array(analyser.fftSize)
         runLevel(() => {
           analyser.getByteTimeDomainData(data)
           const sum = data.reduce((total, value) => total + Math.pow((value - 128) / 128, 2), 0)
