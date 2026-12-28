@@ -1,6 +1,6 @@
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789#$%&*+-=<>@'
 const MAX_POINTS = 90
-const MAX_FLIGHTS = 2
+const MAX_FLIGHTS = 4
 
 const rand = (min, max) => min + Math.random() * (max - min)
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value))
@@ -99,7 +99,11 @@ export default function createMound(canvas, { type, getLevel, isLive, onSettled 
     }
   }
 
-  const launch = ({ id, text, font, x, y }) => {
+  const launch = ({ id, text, font, getTarget }) => {
+    const target = getTarget()
+    // 单词在排队时被识别修正删掉了
+    if (!target) return
+    const { x, y } = target
     const ox = width * peak
     const oy = height - (0.22 + level * 0.78) * rows * cellH - 4
     const particles = sampleWord(text, font).map((point, i) => ({
@@ -107,12 +111,12 @@ export default function createMound(canvas, { type, getLevel, isLive, onSettled 
       sy: oy + rand(-6, 10),
       cx: ox + (x - ox) * 0.35 + rand(-28, 18),
       cy: Math.min(oy, y) - rand(0, 30),
-      tx: x + point.x,
-      ty: y + point.y,
+      px: point.x,
+      py: point.y,
       start: time + i * 0.004 + rand(0, 0.08),
       duration: rand(0.52, 0.74)
     }))
-    flights.push({ id, particles, landed: false })
+    flights.push({ id, particles, target, getTarget, landed: false })
   }
 
   const pump = () => {
@@ -123,20 +127,23 @@ export default function createMound(canvas, { type, getLevel, isLive, onSettled 
     flights = flights.filter((flight) => {
       let flying = 0
       let fading = 0
+      flight.target = flight.getTarget() || flight.target
       flight.particles.forEach((p) => {
         const t = (time - p.start) / p.duration
         if (t < 1) flying++
         if (t < 0) return
+        const tx = flight.target.x + p.px
+        const ty = flight.target.y + p.py
         if (t < 1) {
           const k = ease(t)
-          drawDot(bezier(k, p.sx, p.cx, p.tx), bezier(k, p.sy, p.cy, p.ty), 1.3 - k * 0.5, 0.55 + k * 0.45)
+          drawDot(bezier(k, p.sx, p.cx, tx), bezier(k, p.sy, p.cy, ty), 1.3 - k * 0.5, 0.55 + k * 0.45)
           return
         }
         // 落定后等整个单词到齐再淡出，与真实文字交叉过渡
         const alpha = flight.landed ? 1 - (time - flight.landedAt) / 0.16 : 1
         if (alpha > 0) {
           fading++
-          drawDot(p.tx, p.ty, 0.8, alpha)
+          drawDot(tx, ty, 0.8, alpha)
         }
       })
       if (!flying && !flight.landed) {

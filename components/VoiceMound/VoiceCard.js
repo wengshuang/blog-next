@@ -8,6 +8,9 @@ function formatTime(sec) {
   return Math.floor(total / 60) + ':' + (rest < 10 ? '0' : '') + rest
 }
 
+// 中文之间不加空格
+const withSpace = (text) => (/[\u4e00-\u9fa5，。！？、]$/.test(text) ? text : text + ' ')
+
 export default function VoiceCard({
   type,
   label,
@@ -22,12 +25,22 @@ export default function VoiceCard({
 }) {
   const canvasRef = useRef(null)
   const moundRef = useRef(null)
+  const transcriptRef = useRef(null)
   const wordRefs = useRef({})
   const launched = useRef({})
   // 两张卡片的粒子落定时间不同，各自记录已落定的单词
   const [settled, setSettled] = useState({})
 
   const markSettled = (id) => setSettled((prev) => Object.assign({}, prev, { [id]: true }))
+
+  // 飞行途中字幕可能换行或滚动，每帧取单词的最新位置
+  const getTarget = (id) => {
+    const el = wordRefs.current[id]
+    if (!el) return null
+    const box = canvasRef.current.getBoundingClientRect()
+    const rect = el.getBoundingClientRect()
+    return { x: rect.left - box.left, y: rect.top - box.top }
+  }
 
   useEffect(() => {
     const mound = createMound(canvasRef.current, {
@@ -53,7 +66,8 @@ export default function VoiceCard({
       moundRef.current.clear()
       return
     }
-    const box = canvasRef.current.getBoundingClientRect()
+    // 字幕只显示最近三行
+    transcriptRef.current.scrollTop = transcriptRef.current.scrollHeight
     words.forEach((word) => {
       if (launched.current[word.id]) return
       launched.current[word.id] = true
@@ -62,15 +76,12 @@ export default function VoiceCard({
         markSettled(word.id)
         return
       }
-      const el = wordRefs.current[word.id]
-      const rect = el.getBoundingClientRect()
-      const { fontSize, fontFamily } = window.getComputedStyle(el)
+      const { fontSize, fontFamily } = window.getComputedStyle(wordRefs.current[word.id])
       moundRef.current.flyWord({
         id: word.id,
         text: word.text,
         font: fontSize + ' ' + fontFamily,
-        x: rect.left - box.left,
-        y: rect.top - box.top
+        getTarget: () => getTarget(word.id)
       })
     })
   }, [words, listening])
@@ -80,7 +91,7 @@ export default function VoiceCard({
       {label && <div className={style.badge}>{label}</div>}
       <div className={style.card}>
         <canvas ref={canvasRef} className={style.mound}></canvas>
-        <div className={style.transcript}>
+        <div ref={transcriptRef} className={style.transcript}>
           {words.length ? (
             words.map((word) => (
               <span
@@ -90,7 +101,7 @@ export default function VoiceCard({
                 }}
                 className={style.word + ' ' + (settled[word.id] || !listening ? style.show : '')}
               >
-                {word.text + ' '}
+                {withSpace(word.text)}
               </span>
             ))
           ) : (

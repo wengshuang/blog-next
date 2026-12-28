@@ -75,7 +75,9 @@
 }
 .transcript {
   position: relative;
-  padding-right: 64px;
+  max-height: 66px;
+  margin-right: 64px;
+  overflow: hidden;
   font-size: 15px;
   line-height: 22px;
 }
@@ -83,6 +85,7 @@
   color: #6e6e6e;
 }
 .word {
+  white-space: nowrap;
   color: #f0f0f0;
   opacity: 0;
 }
