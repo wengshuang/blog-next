@@ -40,17 +40,33 @@ function garden(ctx, width, time) {
   }
 }
 
+function glow(ctx, x, y, width, height, shear, color, intensity) {
+  ctx.save()
+  ctx.transform(width, 0, shear * height, height, x, y)
+  const light = ctx.createRadialGradient(0, 0, 0, 0, 0, 1)
+  light.addColorStop(0, `rgba(${color},${intensity})`)
+  light.addColorStop(0.45, `rgba(${color},${intensity * 0.35})`)
+  light.addColorStop(1, `rgba(${color},0)`)
+  ctx.fillStyle = light
+  ctx.fillRect(-1, -1, 2, 2)
+  ctx.restore()
+}
+
 function ocean(ctx, width, time) {
   ctx.save()
   ctx.globalCompositeOperation = 'lighter'
-  ctx.transform(1, 0, -0.55, 1, 0, 0)
-  for (let i = 0; i < 5; i++) {
-    const x = width * (0.46 + i * 0.09) + sin(time + i) * 13
-    const light = ctx.createRadialGradient(x, 0, 0, x, 0, 105)
-    light.addColorStop(0, 'rgba(255,222,147,.12)')
-    light.addColorStop(1, 'rgba(255,220,140,0)')
-    ellipse(ctx, x, 0, 20 + i, 105, 0, light)
-  }
+  const sun = '255,217,146'
+  const drift = sin(time * 0.45) * 5
+  glow(ctx, width * 0.68 + drift, -20, width * 0.28, 125, -0.54, sun, 0.08)
+  ;[0.44, 0.6, 0.67, 0.73].forEach((position, i) => {
+    const phase = time * 0.7 + i * 4
+    const x = width * position + drift + sin(phase) * 4
+    const strength = 0.11 + 0.04 * cos(phase) + i * 0.015
+    const y = -5 + sin(x / 32 + time) * 2
+    glow(ctx, x + 16, -32, 25 + i * 6, 105, -0.58, sun, strength)
+    glow(ctx, x, y, 42 + i * 6, 9, 0, sun, strength * 2)
+    glow(ctx, x - 7, 10, 32 + i * 5, 88, -0.35, '126,222,239', strength * 0.56)
+  })
   ctx.restore()
   for (let i = 0; i < 12; i++) {
     ctx.strokeStyle = `rgba(153,231,248,${i === 9 ? 0.8 : 0.22})`
