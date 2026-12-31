@@ -10,7 +10,6 @@ export default function Home() {
         <Link href="/voice-mound">语音山丘</Link>
         <Link href="/calendar">液态日历</Link>
         <Link href="/season-input">四季输入框</Link>
-        <Link href="/zhongxiang">中象</Link>
       </nav>
     </main>
   )
