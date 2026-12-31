@@ -24,7 +24,7 @@ export default function SeasonPage() {
   }
 
   function save(note) {
-    setNotes(list => [note, ...list])
+    setNotes(list => [{ id: list.length + 1, note }, ...list])
     setText('')
     input.current.focus()
   }
@@ -46,8 +46,8 @@ export default function SeasonPage() {
         />
         <p className={styles.hint}>＋ 插入灵感　 ·　 Enter 记录到当前页面</p>
         <ul className={styles.notes} aria-live="polite">
-          {notes.map((note, i) => (
-            <li key={notes.length - i}>
+          {notes.map(({ id, note }) => (
+            <li key={id}>
               <button type="button" title="插入输入框" onClick={() => insert(note)}>{note}</button>
             </li>
           ))}
