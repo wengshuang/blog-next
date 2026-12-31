@@ -1,12 +1,12 @@
 /** @type {import('next').NextConfig} */
 
 const path = require('path')
-const isProd = process.env.NODE_ENV === 'production'
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || '').toLowerCase().split('/')
+const isProjectSite = repo && repo !== `${owner}.github.io`
 
 const nextConfig = {
   reactStrictMode: true,
-  basePath: isProd ? '/blog-next' : '',
-  assetPrefix: isProd ? '/blog-next/' : '',
+  basePath: process.env.NODE_ENV === 'production' && isProjectSite ? `/${repo}` : '',
   images: {
     unoptimized: true
   },
