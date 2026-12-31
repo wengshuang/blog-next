@@ -77,18 +77,6 @@
   z-index: -1;
 }
 
-.dates rect {
-  transform-box: fill-box;
-  transform-origin: center;
-  transform: scale(0);
-  transition: transform .26s ease-in;
-}
-
-.dates rect.selected {
-  transform: scale(1);
-  transition: transform .38s cubic-bezier(.22, 1.5, .4, 1);
-}
-
 .dates button[aria-pressed="true"] {
   color: white;
 }
@@ -105,7 +93,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dates rect, .dates rect.selected, .calendar button {
+  .calendar button {
     transition: none;
   }
 }
