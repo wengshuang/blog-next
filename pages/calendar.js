@@ -64,7 +64,7 @@ const Tile = memo(function Tile({ index, size, left, right, up, down }) {
   )
 })
 
-function Selection({ target, height }) {
+function Selection({ cells, target, height }) {
   const [sizes, setSizes] = useState(target)
   const current = useRef(sizes)
 
@@ -91,12 +91,13 @@ function Selection({ target, height }) {
 
   return (
     <svg viewBox={`0 0 840 ${height}`} aria-hidden="true" fill="#19171c">
-      {sizes.map((size, i) => {
+      {cells.map(({ day }, i) => {
+        const size = sizes[i]
         if (!size) return null
         const col = i % 7
         return (
           <Tile
-            key={i}
+            key={day}
             index={i}
             size={size}
             left={col ? sizes[i - 1] : 0}
@@ -121,15 +122,15 @@ export default function Calendar() {
 
   const { title, cells, height } = month
   const days = selected[shift] || []
-  const active = new Set(days)
-  const target = cells.map(({ day }) => Number(active.has(day)))
+  const isSelected = day => days.indexOf(day) !== -1
+  const target = cells.map(({ day }) => Number(isSelected(day)))
 
   function setDays(next) {
     setSelected(prev => Object.assign({}, prev, { [shift]: next }))
   }
 
   function toggle(day) {
-    setDays(active.has(day) ? days.filter(d => d !== day) : days.concat(day))
+    setDays(isSelected(day) ? days.filter(d => d !== day) : days.concat(day))
   }
 
   return (
@@ -148,12 +149,12 @@ export default function Calendar() {
           {weekdays.map(name => <span key={name}>{name}</span>)}
         </div>
         <div className={styles.dates} style={{ aspectRatio: `840 / ${height}` }}>
-          <Selection key={shift} target={target} height={height} />
+          <Selection key={shift} cells={cells} target={target} height={height} />
           {cells.map(({ day, disabled, label }) => (
             <button
               key={day}
               disabled={disabled}
-              aria-pressed={active.has(day)}
+              aria-pressed={isSelected(day)}
               onClick={() => toggle(day)}
             >
               {label}
