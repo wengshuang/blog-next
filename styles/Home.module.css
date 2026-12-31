@@ -1,18 +1,13 @@
-.main {
-  position: relative;
+.links {
+  display: grid;
 }
-.liItem {
-  max-height: 120px;
-  box-shadow: 0 0 10px #dedede;
-  border-radius: 3px;
-  padding: 10px 20px;
-  overflow: hidden;
-  cursor: pointer;
-  margin-bottom: 20px;
+
+.links a {
+  padding: 18px 12px;
+  border-bottom: 1px solid #eee;
 }
-.liItem pre {
-  background-color: #fff;
-}
-.blogTitle {
-  margin-bottom: 10px;
+
+.links a:hover,
+.links a:focus-visible {
+  background: #f5faef;
 }
