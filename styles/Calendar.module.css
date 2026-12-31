@@ -1,0 +1,122 @@
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  background: #fafafa;
+  font: clamp(15px, 3.2vw, 22px) Arial, sans-serif;
+}
+
+.calendar {
+  width: min(88vw, 640px);
+  padding: min(1.8vw, 16px);
+  color: #19171c;
+  background: white;
+  border: 8px solid #ededed;
+  border-radius: 30px;
+}
+
+.calendar header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .6em;
+  justify-content: flex-end;
+  padding: 0 .4em .5em;
+  font-size: .75em;
+}
+
+.month {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+}
+
+.month strong {
+  width: 7.6em;
+  text-align: center;
+  font-size: 1.32em;
+  letter-spacing: -.045em;
+}
+
+.calendar button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  border-radius: .9em;
+  cursor: pointer;
+  transition: color .18s, background .16s;
+}
+
+.calendar header button {
+  padding: .6em 1em;
+  border-radius: 2em;
+  background: #eee;
+}
+
+.calendar .month button {
+  padding: 0;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 1.7em;
+  line-height: 1;
+}
+
+@media (max-width: 380px) {
+  .month {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+.week, .dates {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+
+.week span, .calendar output {
+  color: #646368;
+}
+
+.week {
+  padding: .2em 0 .6em;
+  font-size: .7em;
+}
+
+.dates {
+  position: relative;
+  isolation: isolate;
+}
+
+.dates svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+}
+
+.dates button[aria-pressed="true"] {
+  color: white;
+}
+
+.dates button:disabled {
+  color: #bbb;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .dates button[aria-pressed="false"]:enabled:hover {
+    background: #19171c0c;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .calendar button {
+    transition: none;
+  }
+}
