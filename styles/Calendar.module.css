@@ -21,13 +21,22 @@
 .calendar header {
   display: flex;
   align-items: center;
-  gap: 1em;
+  flex-wrap: wrap;
+  gap: .6em;
+  justify-content: flex-end;
   padding: 0 .4em .5em;
   font-size: .75em;
 }
 
-.calendar strong {
+.month {
+  display: flex;
+  align-items: center;
   margin-right: auto;
+}
+
+.month strong {
+  width: 7.6em;
+  text-align: center;
   font-size: 1.32em;
   letter-spacing: -.045em;
 }
@@ -48,6 +57,21 @@
   background: #eee;
 }
 
+.calendar .month button {
+  padding: 0;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 1.7em;
+  line-height: 1;
+}
+
+@media (max-width: 380px) {
+  .month {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
 .week, .dates {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
@@ -65,7 +89,6 @@
 
 .dates {
   position: relative;
-  aspect-ratio: 7 / 4;
   isolation: isolate;
 }
 

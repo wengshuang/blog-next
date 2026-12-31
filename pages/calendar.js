@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import styles from '../styles/Calendar.module.css'
 
 const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-const cells = Array.from({ length: 35 }, (_, i) => i + 1)
+const monthFormat = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' })
 
 // 两端贴合日期的圆角切点，中间的连接随选中进度收窄或展平。
 function bridge(a, b, length, radius) {
@@ -21,7 +21,7 @@ function bridge(a, b, length, radius) {
     C${v} ${k} ${v} ${width} ${mid} ${width} S${u} ${h} ${left} ${h}Z`
 }
 
-function Selection({ days }) {
+function Selection({ days, cells, height }) {
   const [sizes, setSizes] = useState(() => cells.map(day => Number(days.indexOf(day) >= 0)))
   const current = useRef(sizes)
 
@@ -41,10 +41,10 @@ function Selection({ days }) {
     }
     frame = requestAnimationFrame(draw)
     return () => cancelAnimationFrame(frame)
-  }, [days])
+  }, [days, cells])
 
   return (
-    <svg viewBox="0 0 840 480" aria-hidden="true" fill="#19171c">
+    <svg viewBox={`0 0 840 ${height}`} aria-hidden="true" fill="#19171c">
       {sizes.map((size, i) => {
         if (!size) return null
         const col = i % 7
@@ -75,33 +75,49 @@ function Selection({ days }) {
 }
 
 export default function Calendar() {
-  const [days, setDays] = useState([9, 11, 12, 17, 18, 19, 20, 26, 27])
+  const [month, setMonth] = useState(2)
+  const [selected, setSelected] = useState({ 2: [9, 11, 12, 17, 18, 19, 20, 26, 27] })
+  const days = selected[month] || []
+  const first = new Date(2027, month, 1)
+  const offset = (first.getDay() + 6) % 7
+  const last = new Date(2027, month + 1, 0).getDate()
+  const rows = Math.ceil((offset + last) / 7)
+  const cells = Array.from({ length: rows * 7 }, (_, i) => i + 1 - offset)
+  const height = rows * 96
+
+  function setDays(next) {
+    setSelected(prev => Object.assign({}, prev, { [month]: next }))
+  }
 
   function toggle(day) {
-    setDays(prev => prev.indexOf(day) < 0 ? prev.concat(day) : prev.filter(d => d !== day))
+    setDays(days.indexOf(day) < 0 ? days.concat(day) : days.filter(d => d !== day))
   }
 
   return (
     <main className={styles.page}>
       <section className={styles.calendar}>
         <header>
-          <strong>March 2027</strong>
+          <div className={styles.month}>
+            <button aria-label="上个月" onClick={() => setMonth(month - 1)}>‹</button>
+            <strong aria-live="polite">{monthFormat.format(first)}</strong>
+            <button aria-label="下个月" onClick={() => setMonth(month + 1)}>›</button>
+          </div>
           <output>{days.length} {days.length === 1 ? 'day' : 'days'} off</output>
           <button onClick={() => setDays([])}>Clear</button>
         </header>
         <div className={styles.week}>
           {weekdays.map(name => <span key={name}>{name}</span>)}
         </div>
-        <div className={styles.dates}>
-          <Selection days={days} />
+        <div className={styles.dates} style={{ aspectRatio: `840 / ${height}` }}>
+          <Selection key={month} days={days} cells={cells} height={height} />
           {cells.map(day => (
             <button
               key={day}
-              disabled={day > 31}
+              disabled={day < 1 || day > last}
               aria-pressed={days.indexOf(day) >= 0}
               onClick={() => toggle(day)}
             >
-              {day > 31 ? day - 31 : day}
+              {new Date(2027, month, day).getDate()}
             </button>
           ))}
         </div>
