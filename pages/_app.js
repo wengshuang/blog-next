@@ -4,6 +4,7 @@ import '../styles/globals.css'
 
 function MyApp({ Component, pageProps }) {
   console.log('MyApp')
+  if (Component.standalone) return <Component {...pageProps} />
   return (
     <>
       <Header />
