@@ -1,7 +1,6 @@
 .page {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
+  min-height: var(--stage-height);
+  padding: 20px 0;
   display: grid;
   place-items: center;
   overflow: auto;

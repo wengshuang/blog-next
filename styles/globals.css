@@ -64,22 +64,13 @@ a:hover {
 li {
   list-style: none;
 }
-.flex {
-  display: flex;
+:root {
+  --header-height: 80px;
+  --stage-height: calc(100vh - var(--header-height));
 }
-.flex-start {
-  justify-content: flex-start;
+@supports (height: 100dvh) {
+  :root { --stage-height: calc(100dvh - var(--header-height)); }
 }
-.space-between {
-  justify-content: space-between;
-}
-.items-center {
-  align-items: center;
-}
-.h60 {
-  height: 60px;
-}
-.container {
-  max-width: 960px;
-  margin: 0 auto;
+@media (max-width: 760px) {
+  :root { --header-height: 112px; }
 }

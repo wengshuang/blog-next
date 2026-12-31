@@ -1,6 +1,6 @@
 .page {
-  min-height: 100vh;
-  padding: max(0px, calc(46vh - 180px)) 20px 48px;
+  min-height: var(--stage-height);
+  padding: max(0px, calc(var(--stage-height) * .42 - 180px)) 20px 48px;
   background: #101010;
   font-family: system-ui, sans-serif;
 }

@@ -56,5 +56,3 @@ export default function SeasonPage() {
     </main>
   )
 }
-
-SeasonPage.standalone = true
