@@ -75,18 +75,25 @@ function Selection({ days, cells, height }) {
 }
 
 export default function Calendar() {
-  const [month, setMonth] = useState(2)
-  const [selected, setSelected] = useState({ 2: [9, 11, 12, 17, 18, 19, 20, 26, 27] })
-  const days = selected[month] || []
-  const first = new Date(2027, month, 1)
+  const [today, setToday] = useState(null)
+  const [shift, setShift] = useState(0)
+  const [selected, setSelected] = useState({ 0: [9, 11, 12, 17, 18, 19, 20, 26, 27] })
+
+  useEffect(() => setToday(new Date()), [])
+  if (!today) return null
+
+  const year = today.getFullYear()
+  const month = today.getMonth() + shift
+  const days = selected[shift] || []
+  const first = new Date(year, month, 1)
   const offset = (first.getDay() + 6) % 7
-  const last = new Date(2027, month + 1, 0).getDate()
+  const last = new Date(year, month + 1, 0).getDate()
   const rows = Math.ceil((offset + last) / 7)
   const cells = Array.from({ length: rows * 7 }, (_, i) => i + 1 - offset)
   const height = rows * 96
 
   function setDays(next) {
-    setSelected(prev => Object.assign({}, prev, { [month]: next }))
+    setSelected(prev => Object.assign({}, prev, { [shift]: next }))
   }
 
   function toggle(day) {
@@ -98,9 +105,9 @@ export default function Calendar() {
       <section className={styles.calendar}>
         <header>
           <div className={styles.month}>
-            <button aria-label="上个月" onClick={() => setMonth(month - 1)}>‹</button>
+            <button aria-label="上个月" onClick={() => setShift(shift - 1)}>‹</button>
             <strong aria-live="polite">{monthFormat.format(first)}</strong>
-            <button aria-label="下个月" onClick={() => setMonth(month + 1)}>›</button>
+            <button aria-label="下个月" onClick={() => setShift(shift + 1)}>›</button>
           </div>
           <output>{days.length} {days.length === 1 ? 'day' : 'days'} off</output>
           <button onClick={() => setDays([])}>Clear</button>
@@ -117,7 +124,7 @@ export default function Calendar() {
               aria-pressed={days.indexOf(day) >= 0}
               onClick={() => toggle(day)}
             >
-              {new Date(2027, month, day).getDate()}
+              {new Date(year, month, day).getDate()}
             </button>
           ))}
         </div>
